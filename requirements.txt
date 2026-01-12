@@ -1,0 +1,6 @@
+flask
+werkzeug
+astor
+pylint
+scikit-learn
+joblib

@@ -1,0 +1,21 @@
+code,label
+"import os
+import math
+
+def greet():
+    return 'hi'
+",unused_imports
+"while True:
+    print('x')
+",infinite_loop
+"def process(v):
+    q = v * 10
+    return q
+",suspicious_name
+"def distance(x1,y1,x2,y2):
+    return ((x2-x1)**2 + (y2-y1)**2)**0.5
+",clean
+"# missing docstring example
+def compute(a,b):
+    return a+b
+",missing_doc

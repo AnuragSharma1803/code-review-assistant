@@ -1,0 +1,27 @@
+code,label
+"def add(a, b):
+    """"""Return sum of a and b.""""""
+    return a + b",good
+"def factorial(n):
+    """"""Compute factorial(n) recursively and return it.""""""
+    if n<=1: return 1
+    return n*factorial(n-1)",good
+"def parse_json(s):
+    """"""Parse JSON string s, return dict, raise ValueError on error.""""""
+    import json
+    return json.loads(s)",good
+"def save_file(path, data):
+    """"""Save data to a file at path.""""""
+    with open(path, 'w') as f:
+        f.write(data)",good
+"def add(a, b):
+    """"""TODO""""""
+    return a + b",bad
+"def foo():
+    """"""temp""""""
+    return 1",bad
+"def compute(x):
+    """"""""""""
+    return x*2",bad
+"def f():
+    pass",bad

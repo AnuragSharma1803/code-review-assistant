@@ -1,0 +1,109 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Code Review Assistant — Prototype</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="container">
+    <h1>Code Review Assistant</h1>
+
+    <form method="post" enctype="multipart/form-data">
+      <label for="code">Paste Python code:</label><br>
+      <!-- <div class="editor-container">
+        <div class="line-numbers"></div>
+        <textarea id="code" name="code" spellcheck="false">{{ code }}</textarea>
+      </div> -->
+      <div id="editor-container">
+        <!-- Visible code editor -->
+        <div id="editor">{{ code }}</div>
+        <!-- Hidden textarea that will be sent to Flask -->
+        <textarea id="code" name="code" style="display:none;">{{ code }}</textarea>
+      </div>
+      <br><br>
+
+      <label for="file">Or upload a .py file:</label>
+      <input type="file" name="file" accept=".py"><br><br>
+
+      <button type="submit">Analyze</button>
+    </form>
+
+    {% if errors %}
+    <div class="errors">
+      <h3>Errors</h3>
+      <ul>
+        {% for e in errors %}
+        <li>
+          <pre>{{ errors[0] | e }}</pre>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if issues %}
+    <div class="issues">
+      <h3>Issues found ({{ issues|length }})</h3>
+      <ol>
+        {% for lineno, msg in issues %}
+        <li><strong>{{ lineno or '-' }}</strong>: {{ msg }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% endif %}
+
+    {# ✅ NEW SECTION: Suggestions #}
+    {% if suggestions %}
+    <div class="suggestions">
+      <h3>Suggestions</h3>
+      <ul>
+        {% for lineno, text in suggestions %}
+        <li>
+          <strong>{{ lineno or '-' }}</strong>:
+          {{ text }}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if analyzed and not errors and not issues %}
+      <div class="success">
+        <h3>No issues found 🎉</h3>
+        <p>Your code passed all current checks.</p>
+      </div>
+    {% endif %}
+
+    <footer>
+      <p>Python Only: AST checks + pylint + ML-based docstring quality</p>
+    </footer>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.3/ace.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Initialize Ace
+      var editor = ace.edit("editor");
+      editor.setTheme("ace/theme/dracula");       // or "monokai", etc.
+      editor.session.setMode("ace/mode/python");   // Python mode
+      editor.setOption("fontSize", "13px");
+      editor.setOption("showPrintMargin", false);
+
+      // Ensure editor uses the server-provided code (Jinja escapes correctly)
+      editor.setValue(`{{ code | tojson | safe }}`.slice(1, -1), -1);
+      // (slice to remove the quotes added by tojson)
+
+      // On form submit, copy editor content into hidden textarea
+      var form = document.querySelector("form");
+      form.addEventListener("submit", function () {
+        var textarea = document.getElementById("code");
+        textarea.value = editor.getValue();
+      });
+    });
+  </script>
+
+
+</body>
+</html>
